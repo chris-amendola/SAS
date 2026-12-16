@@ -1,0 +1,7 @@
+{
+  "bundle": "t006_macro_isblank",
+  "source_file": "Utility_Support/isblank.sas",
+  "source_blob_sha": "5863f9f923321117ab0556b5f37d13337f122ba6",
+  "source_commit": "212a3e4d9b83a9490fe8c3574859782cceab2372",
+  "notes": "Macro definition from isblank.sas included unmodified, followed by a small caller with inline sample data."
+}

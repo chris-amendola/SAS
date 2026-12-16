@@ -1,0 +1,94 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /******************************************************************;
+4          *       MACRO: VAREXIST.SAS                                       ;
+5          *      AUTHOR: Tim Tian                                           ;
+6          *DATE CREATED: 24NOV2008                                          ;
+7          *     PURPOSE: Check if the variable exists                       ;
+8          *                                                                 ;
+9          * Description: This macro will return 0 if the variable doses not ;
+10         *              exist in a given dataset, else will be 1.          ;
+11         *                                                                 ;
+12         *  Parameters:                                                    ;
+13         *             indsn: dataset name the variable is checked         ;
+14         *             invar: variable name you want to check              ;
+15         *                                                                 ;
+16         * Sample call:if %varexist(indsn=crtdir.ds, invar=dsdecod) then do;
+17         *                   .........                                     ;
+18         *             end;                                                ;
+19         *                                                                 ;
+20         *Modification:                                                    ;
+21         ******************************************************************;*/
+22
+23         %macro varexist(indsn=,invar=, version=1.0);
+24            %put =========================================================================================;
+25            %put <> Biogen Idec System Macro VAREXIST Version &version:;
+26            %put <> Check if the variable exists in a given dataset.;
+27            %put =========================================================================================;
+28           %if &version=1.0 %then %do;
+29           /*----------------------------------------------------------;
+30            * Declare local macro variables that only use in this macro;
+31            *----------------------------------------------------------;*/
+32             %local dsid ok num rc parmerr;
+33             %let parmerr=0;
+34             %let er=er;
+35             %let ror=ror;
+36           /*------- check if INDSN is input or exist, if not, then end the macro ----*/
+37              %if &indsn = %str( ) %then %do;
+38                  %put &er&ror: NO INPUT VALUE FOR <INDSN>, PLEASE INPUT DATASET NAME YOU WANT TO CHECK.;
+39                  %let parmerr=1;
+40              %end;
+41              %else %do;
+42                  %if %sysfunc(exist(&indsn))=0 %then  %do;
+43                      %put &er&ror: DATASET <&indsn> DOES NOT EXIST.;
+44         			 %let parmerr=1;
+45         		 %end;
+46              %end;
+47
+48           /*------- check if INVAR is input, if not, then end the macro ----*/
+49              %if &invar = %str( ) %then %do;
+50                  %put &er&ror: NO INPUT VALUE FOR <INVAR>, PLEASE INPUT VARIABLE NAME YOU WANT TO CHECK.;
+51                  %let parmerr=1;
+52              %end;
+53           /*------- normal termination of the currently executing macro if PARMERR=1 ----*/
+54              %if (&parmerr) %then %return;
+55
+56              %let dsid=%sysfunc(open(&indsn,i));
+57              %let ok=1;
+58              %let num = %sysfunc(varnum(&dsid,&invar));
+59         	 %if &num=0 %then %let ok=0;
+60              %let rc = %sysfunc(close(&dsid));
+61
+62              &ok
+63         	%end;  /* of version loop */
+64
+65         %mend varexist;
+66
+67
+68
+69         data work.demo;
+70           input id age;
+71           datalines;
+74         ;
+75         run;
+
+NOTE: The data set WORK.DEMO has 2 observations and 2 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+76
+77         %put HAS_AGE: %varexist(indsn=work.demo, invar=age);
+78         %put HAS_SEX: %varexist(indsn=work.demo, invar=sex);
+=========================================================================================
+<> Biogen Idec System Macro VAREXIST Version 1.0:
+<> Check if the variable exists in a given dataset.
+=========================================================================================
+HAS_AGE: 1
+=========================================================================================
+<> Biogen Idec System Macro VAREXIST Version 1.0:
+<> Check if the variable exists in a given dataset.
+=========================================================================================
+HAS_SEX: 0

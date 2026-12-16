@@ -1,0 +1,24 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*!
+4           *       Simple wrapper to ease testing if macro variable is un-initialized.
+5           *
+6           *        @author     C Amendola
+7           *
+8           *         @created    August 2017
+9           */
+10         /**
+11           * @param param Required. No Default. Macro variable to be checked.
+12           *
+13           */
+14         %macro isblank(param);
+15           %sysevalf(%superq(&param)=,boolean)
+16         %mend isblank;
+17
+18         %let empty=;
+19         %let filled=abc;
+20         %put EMPTY_IS_BLANK: %isblank(empty);
+21         %put FILLED_IS_BLANK: %isblank(filled);
+EMPTY_IS_BLANK: 1
+FILLED_IS_BLANK: 0

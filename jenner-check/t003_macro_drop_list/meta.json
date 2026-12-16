@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_macro_drop_list",
+  "source_file": "Utility_Support/drop_list.sas",
+  "source_blob_sha": "b3cc173a645df05e3e969a70c041293f51a49ac0",
+  "source_commit": "212a3e4d9b83a9490fe8c3574859782cceab2372",
+  "notes": "Macro definition from drop_list.sas included unmodified, followed by a small caller with inline sample data."
+}

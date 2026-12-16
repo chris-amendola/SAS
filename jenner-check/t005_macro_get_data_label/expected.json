@@ -1,0 +1,17 @@
+{
+  "_captured_at": "2026-12-16T09:45:00Z",
+  "_captured_run_id": "r_9ca9b593b85c4fb4942aa45397535402",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "LABEL: Clinic visits 2017"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

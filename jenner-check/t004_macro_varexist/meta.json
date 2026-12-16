@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_macro_varexist",
+  "source_file": "Utility_Support/varexist.sas",
+  "source_blob_sha": "bcffeab3acbd9ec2a2af4e63ebf26cdca3b6f0b9",
+  "source_commit": "212a3e4d9b83a9490fe8c3574859782cceab2372",
+  "notes": "Macro definition from varexist.sas included unmodified, followed by a small caller with inline sample data."
+}
