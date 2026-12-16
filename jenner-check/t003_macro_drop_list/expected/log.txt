@@ -1,0 +1,97 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*!
+4          *
+5          *        Maps elements from a list into a sas macro which takes a
+6          *         single parm)
+7          *		      <p>Can be called inside a datastep
+8          *			  <p>Abends SAS session on bad parameter setting
+9          *
+10         *    @author  Chris Amendola
+11         *    @created    04-2015
+12         */
+13         /**
+14         * @param  list    Name of macro var with sep/delimited list of elements to map into function/sub-routine
+15         * @param  sub_rtn Macro function or sub-routine which uses dataset values(Positional)
+16         * @param  sep     List separator/delimiter default is a single space
+17         */
+18         %macro mac_map( sub_rtn
+19         	           ,to_list=
+20         	           ,sep=);
+21
+22              %local ermsg
+23                    for_num
+24                    _element
+25         		   _sep
+26         		   _res_list
+27         		   ;
+28
+29             %let _res_list = &&&to_list.;
+30
+31             %let ermsg=;
+32
+33         	%if %length(&sep) eq 1 %then %let _sep=%str(&sep);
+34         	%else %let _sep=%nrstr( );
+35             /**
+36         	 * Simple validation of parms, i.e. are they populated at all?
+37         	 */
+38             %if %length(&_res_list) < 1 %then %let ermsg=No elements list provided!!!;
+39             %if %length(&sub_rtn) < 1 %then %let ermsg=No Sub-Routine to map!!!;
+40             /**
+41         	 *On error stop full program
+42         	 */
+43             %if %length(&ermsg) > 1 %then %do;
+44                 %put ERROR-> &ermsg;
+45         		%put Usage dolist(sub-routine or function , elements list);
+46         	    %put ABORT!!!;
+47         		%abort cancel;
+48             %end;
+49             /**
+50         	 * Scan through the list and apply each element
+51         	 */
+52             %let for_num=1;
+53             %let _element=%scan(%quote(&_res_list),&for_num,%str(&_sep));
+54
+55             %do %while(%length(&_element) > 0);
+56         		%&sub_rtn(&_element)
+57                 %let for_num=%eval(&for_num+1);
+58         		%let _element=%scan(%quote(&_res_list),&for_num,%str(&_sep));
+59             %end;
+60
+61         %mend mac_map;
+62         /*!
+63         *
+64         *    Drops a value from a macro variable list of values
+65         *		      <p>Can be called inside a datastep
+66         *
+67         *    @author  Chris Amendola
+68         *    @created    05-2015
+69         */
+70         /**
+71         * @param  _value     Value to drop from macro variable list. Required.
+72         * @param  _from_list Name of macro variable list. Required.
+73         */
+74         %macro drop_list( _value,
+75                           _from_list
+76                          ,delm=);
+77
+78           %local _return;
+79           %let _return=;
+80
+81           %macro expression(_var);
+82
+83             %if &_var. ^= &_value. %then %let _return=&_return. &_var.;
+84
+85           %mend expression;
+86
+87           %mac_map(expression,to_list=&_from_list)
+88
+89           %trim(&_return);
+90
+91         %mend drop_list;
+92
+93         %let colors=red green blue green;
+94         %let kept=%drop_list(green, colors);
+95         %put KEPT: &kept;
+KEPT: red blue

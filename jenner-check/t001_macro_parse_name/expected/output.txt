@@ -1,0 +1,10 @@
+                                                   The Jenner System            09:39 Wednesday, December 16, 2026     1
+
+                                                      _first_      _mid_      _last_
+                                 mem_name              name      init_name    name
+
+                                 Skywalker, Luke A    Luke           A        Skywalker
+                                 Organa, Leia         Leia                    Organa
+                                 Solo, Han B          Han            B        Solo
+                                 Kenobi, Obi-Wan      Obi-Wan                 Kenobi
+

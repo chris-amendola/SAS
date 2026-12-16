@@ -1,0 +1,70 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*!
+4          *
+5          *        "Applies" elements from a list into a sas macro which takes a
+6          *         single parm)
+7          *		      <p>Can be called inside a datastep
+8          *			  <p>Abends SAS session on bad parameter setting
+9          *
+10         *    @author  Chris Amendola
+11         *    @created    04-2015
+12         */
+13         /**
+14         * @param  list    sep-delimited list of elements to map into function/sub-routine(Positional) default:
+15         * @param  sub_rtn Macro function or sub-routine which uses dataset values(Positional)  default:
+16         * @param  sep     List separator/delimiter default is a single space
+17         */
+18         %macro dolist( sub_rtn
+19         	            ,list=
+20         	            ,sep=);
+21
+22              %local ermsg
+23                    for_num
+24                    _element
+25         		   _sep
+26         		   ;
+27             %let ermsg=;
+28         	%let _sep=%nrstr( );
+29
+30         	%if %length(&sep) eq 1 %then %let _sep=%str(&sep);
+31
+32             /**
+33         	 * Simple validation of parms, i.e. are they populated at all?
+34         	 */
+35             %if %length(&list) < 1 %then %let ermsg=No elements list provided!!!;
+36             %if %length(&sub_rtn) < 1 %then %let ermsg=No Sub-Routine to map!!!;
+37             /**
+38         	 *On error stop full program
+39         	 */
+40             %if %length(&ermsg) > 1 %then %do;
+41                 %put ERROR-> &ermsg;
+42         		%put Usage mapply(sub-routine or function , elements list);
+43         	    %put ABORT!!!;
+44         		%abort cancel;
+45             %end;
+46             /**
+47         	 * Scan through the list and apply each element
+48         	 */
+49             %let for_num=1;
+50             %let _element=%scan(&list.,&for_num,&_sep);
+51             %do %while(%length(&_element) > 0);
+52         		%&sub_rtn(&_element)
+53                 %let for_num=%eval(&for_num+1);
+54         		%let _element=%scan(&list.,&for_num,&_sep);
+55             %end;
+56         %mend dolist;
+57
+58         %macro shout(x);
+59           %put ELEMENT: &x;
+60         %mend shout;
+61
+62         %dolist(shout,list=alpha beta gamma)
+63         %dolist(shout,list=a|b|c,sep=|)
+ELEMENT: alpha
+ELEMENT: beta
+ELEMENT: gamma
+ELEMENT: a
+ELEMENT: b
+ELEMENT: c

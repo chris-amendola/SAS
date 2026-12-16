@@ -1,0 +1,101 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*******************************************************************************************;
+4          Program:      parse_name.sas
+5          Description:  parse a name variable in 'Last Name, First Name Middle Initial' format
+6                        into 3 separate fields: _first_name _mid_init_name _last_name
+7
+8          Macro Parameters:
+9
+10              name_var:  name variable to parse
+11                         Format:   Last Name, First Name Middle Initial
+12                         Example:  Skywalker, Luke A
+13
+14         Example use:
+15
+16              data new_member_data;
+17
+18                   set member_data (keep=member mem_name dob);
+19
+20                   %parse_name(name_var=mem_name);
+21
+22                   length member_first_name member_mi member_last_name;
+23
+24                   member_first_name = _first_name;
+25                   member_mi         = _mid_init_name;
+26                   member_last_name  = _last_name;
+27
+28              run;
+29
+30         *****************************************************************************************
+31         Updates
+32
+33         05/20/2005 (lb):
+34           -  initial development.
+35
+36         ******************************************************************************************/
+37
+38         %macro parse_name(name_var=);
+39
+40            length _first_name $20 _mid_init_name $1 _last_name $20 rest_of_name $100 last_chunk $100;
+41            drop rest_of_name last_chunk;
+42
+43            /* last name ends at comma and can include spaces for suffix or hyphens */
+44            _last_name=scan(&name_var.,1,',');
+45
+46            /* pull off last name so can use space as delimiter for remainder */
+47            rest_of_name=left(substr(&name_var.,(index(&name_var.,',')+1)));
+48
+49            /* see if there is more than 1 chunk of text in rest_of_name.            */
+50            /* if the last piece is a length of 1 then call it middle initial        */
+51            /* and then the remaing text becomes first name.                         */
+52            /* otherwise if the last chunk of text is longer than 1 character then   */
+53            /* use all of rest_of_name as first name                                 */
+54            if scan(rest_of_name,2,' ') ne ' '
+55                then last_chunk=scan(reverse(rest_of_name),1);
+56            if length(last_chunk)=1 and last_chunk ne ' '
+57               then do;
+58                    _mid_init_name=last_chunk;
+59                    _first_name=reverse(scan(reverse(rest_of_name),2));
+60                    end;
+61               else _first_name=rest_of_name;
+62
+63         %mend parse_name;
+64
+65
+66         data members;
+67           length mem_name $60;
+68           input mem_name &;
+69           datalines;
+74         ;
+75         run;
+
+NOTE: The data set WORK.MEMBERS has 4 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+76
+77         data parsed;
+78           set members;
+79           %parse_name(name_var=mem_name);
+80         run;
+
+NOTE: There were 4 observations read from the data set WORK.MEMBERS.
+NOTE: The data set WORK.PARSED has 4 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+81
+82         proc print data=parsed noobs; run;
+
+NOTE: There were 4 observations read from the data set WORK.PARSED.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

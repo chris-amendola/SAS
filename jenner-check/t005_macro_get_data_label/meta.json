@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_macro_get_data_label",
+  "source_file": "Utility_Support/get_data_label.sas",
+  "source_blob_sha": "74917dd401665a4381c47d307d5af267e878666d",
+  "source_commit": "212a3e4d9b83a9490fe8c3574859782cceab2372",
+  "notes": "Macro definition from get_data_label.sas included unmodified, followed by a small caller with inline sample data."
+}
